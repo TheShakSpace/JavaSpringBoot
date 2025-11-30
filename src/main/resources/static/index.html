@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Currency Converter</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+    <header class="header">
+        <h1>Currency Converter</h1>
+        <p>Powered by your Spring Boot backend 🚀</p>
+    </header>
+
+    <main class="card">
+        <form id="converter-form" class="form">
+            <div class="form-row">
+                <label for="amount">Amount</label>
+                <input
+                    type="number"
+                    id="amount"
+                    name="amount"
+                    step="0.01"
+                    min="0"
+                    placeholder="Enter amount"
+                    required
+                >
+            </div>
+
+            <div class="form-row two-columns">
+                <div>
+                    <label for="from">From</label>
+                    <select id="from" name="from">
+                        <option value="USD">USD - US Dollar</option>
+                        <option value="INR">INR - Indian Rupee</option>
+                        <option value="EUR">EUR - Euro</option>
+                        <option value="GBP">GBP - British Pound</option>
+                        <option value="JPY">JPY - Japanese Yen</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="to">To</label>
+                    <select id="to" name="to">
+                        <option value="INR">INR - Indian Rupee</option>
+                        <option value="USD">USD - US Dollar</option>
+                        <option value="EUR">EUR - Euro</option>
+                        <option value="GBP">GBP - British Pound</option>
+                        <option value="JPY">JPY - Japanese Yen</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="btn">Convert</button>
+        </form>
+
+        <section id="result" class="result hidden">
+            <h2>Result</h2>
+            <p id="result-text"></p>
+            <p id="rate-text" class="rate-text"></p>
+        </section>
+
+        <p id="error" class="error hidden"></p>
+    </main>
+
+    <footer class="footer">
+        <span>Made with Spring Boot &amp; Vanilla JS</span>
+    </footer>
+</div>
+
+<script>
+    const form = document.getElementById('converter-form');
+    const resultSection = document.getElementById('result');
+    const resultText = document.getElementById('result-text');
+    const rateText = document.getElementById('rate-text');
+    const errorText = document.getElementById('error');
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        // clear old messages
+        errorText.classList.add('hidden');
+        resultSection.classList.add('hidden');
+
+        const amount = document.getElementById('amount').value;
+        const from = document.getElementById('from').value;
+        const to = document.getElementById('to').value;
+
+        if (!amount || amount <= 0) {
+            errorText.textContent = 'Please enter a valid amount.';
+            errorText.classList.remove('hidden');
+            return;
+        }
+
+        if (from === to) {
+            errorText.textContent = 'Please choose two different currencies.';
+            errorText.classList.remove('hidden');
+            return;
+        }
+
+        try {
+            const url = `/api/currency/convert?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&amount=${encodeURIComponent(amount)}`;
+            const response = await fetch(url);
+
+            if (!response.ok) {
+                throw new Error('Conversion failed. Check backend logs.');
+            }
+
+            const data = await response.json();
+
+            resultText.textContent =
+                `${data.amount.toFixed(2)} ${data.fromCurrency} = ` +
+                `${data.convertedAmount.toFixed(2)} ${data.toCurrency}`;
+
+            rateText.textContent =
+                `Rate: 1 ${data.fromCurrency} = ${data.rate.toFixed(4)} ${data.toCurrency}`;
+
+            resultSection.classList.remove('hidden');
+        } catch (err) {
+            console.error(err);
+            errorText.textContent = 'Something went wrong. Please try again.';
+            errorText.classList.remove('hidden');
+        }
+    });
+</script>
+</body>
+</html>
